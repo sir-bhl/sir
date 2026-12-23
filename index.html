@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Visual Editor — Coming Soon</title>
+<style>
+  :root {
+    --bg-dark: #07090e;
+    --bg-card: #0f131f;
+    --bg-card-hover: #151b2b;
+    --border-color: #1f283d;
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    --accent-glow: rgba(59, 130, 246, 0.35);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --success: #10b981;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Ambient Background Glow */
+  .ambient-glow {
+    position: fixed;
+    top: -150px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, rgba(139,92,246,0.08) 45%, rgba(7,9,14,0) 75%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+    font-weight: 900;
+    color: #fff;
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #93c5fd;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-primary);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-primary);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.8; }
+  }
+
+  /* Hero Section */
+  .hero {
+    text-align: center;
+    padding: 72px 0 48px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+    background: linear-gradient(to right, #ffffff, #cbd5e1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, #60a5fa, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    max-width: 680px;
+    margin: 0 auto 36px;
+    font-size: 1.15rem;
+    color: var(--text-muted);
+  }
+
+  /* Waitlist Form */
+  .waitlist-box {
+    max-width: 480px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 10px;
+    background: var(--bg-card);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+  }
+
+  .waitlist-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .waitlist-box button {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .waitlist-box button:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .form-feedback {
+    font-size: 0.9rem;
+    color: var(--success);
+    min-height: 22px;
+    margin-bottom: 32px;
+  }
+
+  /* Progress Tracker */
+  .progress-wrapper {
+    max-width: 540px;
+    margin: 0 auto 56px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px 22px;
+    text-align: left;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #cbd5e1;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    width: 78%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    border-radius: 999px;
+  }
+
+  /* Interactive Sandbox Preview */
+  .sandbox-window {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    margin-bottom: 80px;
+  }
+
+  .sandbox-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: #0b0e17;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 7px;
+  }
+
+  .window-dots span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #f59e0b; }
+  .dot-green { background: #10b981; }
+
+  .lang-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .lang-tab {
+    background: #161c2e;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-tab.active, .lang-tab:hover {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: var(--accent-primary);
+    color: #fff;
+  }
+
+  .sandbox-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 290px;
+  }
+
+  @media (max-width: 768px) {
+    .sandbox-body {
+      grid-template-columns: 1fr;
+    }
+    .waitlist-box {
+      flex-direction: column;
+    }
+  }
+
+  .code-pane {
+    padding: 20px;
+    border-right: 1px solid var(--border-color);
+    font-family: "Fira Code", "Courier New", monospace;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    background: #0a0d16;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pane-label {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .code-editor {
+    width: 100%;
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #93c5fd;
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    resize: none;
+    outline: none;
+  }
+
+  .preview-pane {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at center, #131a2e 0%, #0d111d 100%);
+  }
+
+  .live-canvas {
+    flex: 1;
+    border: 1px dashed #2e3b59;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .preview-badge {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+  }
+
+  /* Features Grid */
+  .section-title {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .section-title h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .section-title p {
+    color: var(--text-muted);
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+    margin-bottom: 84px;
+  }
+
+  .feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 26px;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(59, 130, 246, 0.5);
+    background: var(--bg-card-hover);
+  }
+
+  .feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+  }
+
+  .feature-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #f1f5f9;
+  }
+
+  .feature-card p {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border-color);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient-glow"></div>
+
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">&lt;/&gt;</div>
+      <span>Live Visual Editor</span>
+    </div>
+    <div class="status-badge">
+      <span class="pulse-dot"></span>
+      In Active Development
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Edit Servers, Games &amp; Any Language <span>100% Live at Runtime.</span></h1>
+    <p>
+      The next-generation visual development engine. Build Vue, React, 2D/3D games, C/C++/Python apps, or invent your own programming language with zero-latency visual live previews.
+    </p>
+
+    <form class="waitlist-box" id="waitlistForm">
+      <input type="email" id="emailInput" placeholder="Enter your email for early beta access..." required>
+      <button type="submit">Join Waitlist</button>
+    </form>
+    <div class="form-feedback" id="formFeedback"></div>
+
+    <div class="progress-wrapper">
+      <div class="progress-header">
+        <span>Core Runtime Engine &amp; Multi-Language Compiler</span>
+        <span>78% Complete</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Live Preview Demo -->
+  <section class="sandbox-window">
+    <div class="sandbox-topbar">
+      <div class="window-dots">
+        <span class="dot-red"></span>
+        <span class="dot-yellow"></span>
+        <span class="dot-green"></span>
+      </div>
+      <div class="lang-tabs" id="langTabs">
+        <button class="lang-tab active" data-lang="server">Runtime Server</button>
+        <button class="lang-tab" data-lang="web">Vue / React UI</button>
+        <button class="lang-tab" data-lang="game">2D / 3D Engine</button>
+        <button class="lang-tab" data-lang="systems">C++ / Python</button>
+        <button class="lang-tab" data-lang="custom">Custom Lang DSL</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="code-pane">
+        <div class="pane-label">
+          <span>LIVE RUNTIME SOURCE (EDITABLE)</span>
+          <span>HOT-RELOAD: ON</span>
+        </div>
+        <textarea class="code-editor" id="codeEditor" spellcheck="false"></textarea>
+      </div>
+      <div class="preview-pane">
+        <div class="pane-label">
+          <span>INSTANT VISUAL OUTPUT</span>
+          <span class="preview-badge">0ms Sync</span>
+        </div>
+        <div class="live-canvas" id="liveCanvas"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features -->
+  <section>
+    <div class="section-title">
+      <h2>Engineered for Instant Creation</h2>
+      <p>Everything runs, compiles, and updates visually in real time without restarts.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3>100% Runtime Server Editing</h3>
+        <p>Modify live backend routes, middleware, and server state directly while your server is running—zero downtime and zero rebuild cycles.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#127918;</div>
+        <h3>Vue, React, 2D &amp; 3D Games</h3>
+        <p>Build modern web apps in Vue.js or React.js alongside interactive 2D and 3D game worlds with an integrated real-time visual viewport.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#127760;</div>
+        <h3>Universal Language Live Updates</h3>
+        <p>Create full-stack and multi-module projects across every programming language with synchronized live updates as you type or drag nodes.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#129516;</div>
+        <h3>Create New Programming Languages</h3>
+        <p>Design custom syntax, AST rules, and domain-specific languages (DSLs) with instant visual execution feedback on every rule change.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#9881;&#65039;</div>
+        <h3>C, C++, Python, JS &amp; More</h3>
+        <p>Run native systems code in C/C++, scripts in Python, and web logic in JavaScript side-by-side with live visual memory and UI previews.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Live Visual Editor. Currently in active development — Early Access launching soon.</p>
+  </footer>
+</div>
+
+<script>
+  const presets = {
+    server: {
+      code: `// Edit live server endpoint in real time
+server.route("/api/status", {
+  status: "ONLINE_100_PERCENT",
+  activeConnections: 1420,
+  runtimePatch: "ENABLED"
+});`,
+      render: (val) => {
+        const match = val.match(/status:\s*"([^"]+)"/);
+        const statusText = match ? match[1] : "ONLINE_100_PERCENT";
+        return `
+          <div style="font-family:monospace; color:#34d399; font-size:1.1rem; font-weight:700;">&#9679; SERVER RUNNING LIVE</div>
+          <div style="margin-top:10px; padding:10px 16px; background:#161e31; border-radius:8px; font-family:monospace; font-size:0.9rem;">
+            GET /api/status &rarr; <span style="color:#60a5fa;">"${statusText}"</span>
+          </div>
+          <div style="margin-top:8px; font-size:0.8rem; color:#94a3b8;">Edit the status string on the left to patch live!</div>
+        `;
+      }
+    },
+    web: {
+      code: `// Vue.js & React.js Live Component
+<LiveCard 
+  title="Interactive UI Engine"
+  theme="Neon Blue"
+  fps={120}
+/>`,
+      render: (val) => {
+        const titleMatch = val.match(/title="([^"]+)"/);
+        const title = titleMatch ? titleMatch[1] : "Interactive UI Engine";
+        return `
+          <div style="padding:18px 24px; border-radius:12px; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; box-shadow:0 10px 25px rgba(37,99,235,0.4);">
+            <div style="font-size:0.75rem; opacity:0.85; text-transform:uppercase;">Vue / React Live Component</div>
+            <div style="font-size:1.2rem; font-weight:700; margin-top:4px;">${title}</div>
+          </div>
+        `;
+      }
+    },
+    game: {
+      code: `// 3D Scene & Physics Entity
+const cube = Scene3D.spawn("CyberCube", {
+  rotationSpeed: "FAST",
+  color: "#c084fc"
+});`,
+      render: (val) => {
+        const colorMatch = val.match(/color:\s*"([^"]+)"/);
+        const color = colorMatch ? colorMatch[1] : "#c084fc";
+        return `
+          <div style="width:64px; height:64px; background:${color}; border-radius:12px; transform:rotate(25deg); box-shadow:0 0 28px ${color}; margin-bottom:14px;"></div>
+          <div style="font-size:0.9rem; font-weight:600;">3D Viewport Active (60 FPS)</div>
+        `;
+      }
+    },
+    systems: {
+      code: `// C++ / Python Multi-Language Bridge
+#include <live_preview.h>
+int compute_matrix(int nodes = 64) {
+  return nodes * 2; // Live output
+}`,
+      render: (val) => {
+        const numMatch = val.match(/nodes\s*=\s*(\d+)/);
+        const n = numMatch ? parseInt(numMatch[1], 10) : 64;
+        return `
+          <div style="font-family:monospace; color:#f8fafc; font-size:1rem;">C++ / Python Native Output</div>
+          <div style="margin-top:8px; font-size:1.4rem; font-weight:800; color:#60a5fa;">Result: ${isNaN(n) ? 0 : n * 2}</div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">Change nodes value on the left</div>
+        `;
+      }
+    },
+    custom: {
+      code: `// Define your own programming language
+syntax "make box" => renderVisualBox({
+  label: "My Custom DSL Language"
+});`,
+      render: (val) => {
+        const labelMatch = val.match(/label:\s*"([^"]+)"/);
+        const label = labelMatch ? labelMatch[1] : "My Custom DSL Language";
+        return `
+          <div style="border:2px solid #8b5cf6; padding:14px 20px; border-radius:10px; background:rgba(139,92,246,0.12);">
+            <div style="font-size:0.75rem; color:#c4b5fd;">CUSTOM SYNTAX COMPILED</div>
+            <div style="font-size:1.05rem; font-weight:700; margin-top:4px;">${label}</div>
+          </div>
+        `;
+      }
+    }
+  };
+
+  let currentLang = "server";
+  const codeEditor = document.getElementById("codeEditor");
+  const liveCanvas = document.getElementById("liveCanvas");
+  const tabs = document.querySelectorAll(".lang-tab");
+
+  function loadPreset(lang) {
+    currentLang = lang;
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.lang === lang));
+    codeEditor.value = presets[lang].code;
+    liveCanvas.innerHTML = presets[lang].render(codeEditor.value);
+  }
+
+  codeEditor.addEventListener("input", () => {
+    liveCanvas.innerHTML = presets[currentLang].render(codeEditor.value);
+  });
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => loadPreset(tab.dataset.lang));
+  });
+
+  loadPreset("server");
+
+  // Waitlist form handling
+  document.getElementById("waitlistForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("emailInput").value.trim();
+    if (email) {
+      document.getElementById("formFeedback").textContent = "Thank you! " + email + " has been added to the early access list.";
+      document.getElementById("emailInput").value = "";
+    }
+  });
+</script>
+</body>
+</html>
