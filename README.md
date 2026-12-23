@@ -3,8 +3,7 @@
 ## Files Included
 - `index.html`: Complete single-page responsive website (HTML, CSS, and interactive JS included in one self-contained file).
 
-## How to Run
-Simply double-click `index.html` to open it in any web browser, or deploy it directly to Vercel, Netlify, GitHub Pages, or any static web server.
+## Features
 
 Edit Servers, Games & Any Language 100% Live at Runtime.
 The next-generation visual development engine. Build Vue, React, 2D/3D games, C/C++/Python apps, or invent your own programming language with zero-latency visual live previews.
