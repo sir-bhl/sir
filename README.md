@@ -1,7 +1,5 @@
 # Live Visual Editor — Single Page Website
 # Live Link : https://sir-bhl.github.io/sir/
-## Files Included
-- `index.html`: Complete single-page responsive website (HTML, CSS, and interactive JS included in one self-contained file).
 
 ## Features
 
